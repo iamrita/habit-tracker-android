@@ -15,6 +15,7 @@ import com.amrita.habittracker.ui.habits.HabitDetailScreen
 import com.amrita.habittracker.ui.habits.HabitDetailViewModel
 import com.amrita.habittracker.ui.habits.HabitListScreen
 import com.amrita.habittracker.ui.habits.HabitListViewModel
+import com.amrita.habittracker.ui.theme.ThemePreference
 
 object Routes {
     const val HABIT_LIST = "habits"
@@ -25,7 +26,7 @@ object Routes {
 }
 
 @Composable
-fun HabitTrackerNavHost() {
+fun HabitTrackerNavHost(themePreference: ThemePreference) {
     val navController = rememberNavController()
     val app = LocalContext.current.applicationContext as HabitTrackerApp
     val repository = HabitRepository(app.database.habitDao())
@@ -37,6 +38,7 @@ fun HabitTrackerNavHost() {
             )
             HabitListScreen(
                 viewModel = vm,
+                themePreference = themePreference,
                 onAddHabit = { navController.navigate(Routes.ADD_HABIT) },
                 onHabitClick = { id -> navController.navigate(Routes.habitDetail(id)) },
             )
