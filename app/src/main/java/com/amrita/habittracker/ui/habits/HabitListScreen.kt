@@ -25,20 +25,30 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.amrita.habittracker.data.HabitWithCompletions
+import com.amrita.habittracker.ui.theme.LocalThemeMode
+import com.amrita.habittracker.ui.theme.ThemeMode
+import com.amrita.habittracker.ui.theme.ThemePreference
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -58,6 +72,7 @@ import java.util.Locale
 @Composable
 fun HabitListScreen(
     viewModel: HabitListViewModel,
+    themePreference: ThemePreference,
     onAddHabit: () -> Unit,
     onHabitClick: (Long) -> Unit,
 ) {
@@ -67,7 +82,7 @@ fun HabitListScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { HabitListTopBar(scrollBehavior) },
+        topBar = { HabitListTopBar(scrollBehavior, themePreference) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddHabit,
@@ -105,7 +120,14 @@ fun HabitListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HabitListTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+private fun HabitListTopBar(
+    scrollBehavior: TopAppBarScrollBehavior,
+    themePreference: ThemePreference,
+) {
+    val currentTheme = LocalThemeMode.current
+    val scope = rememberCoroutineScope()
+    var showMenu by remember { mutableStateOf(false) }
+
     LargeTopAppBar(
         title = {
             Column {
@@ -115,6 +137,43 @@ private fun HabitListTopBar(scrollBehavior: TopAppBarScrollBehavior) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        },
+        actions = {
+            Box {
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(
+                        imageVector = when (currentTheme) {
+                            ThemeMode.DARK -> Icons.Outlined.DarkMode
+                            ThemeMode.LIGHT -> Icons.Outlined.LightMode
+                            ThemeMode.SYSTEM -> Icons.Outlined.Settings
+                        },
+                        contentDescription = "Theme",
+                    )
+                }
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false },
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = currentTheme == mode,
+                                        onClick = null,
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(mode.label)
+                                }
+                            },
+                            onClick = {
+                                scope.launch { themePreference.setThemeMode(mode) }
+                                showMenu = false
+                            },
+                        )
+                    }
+                }
             }
         },
         scrollBehavior = scrollBehavior,
