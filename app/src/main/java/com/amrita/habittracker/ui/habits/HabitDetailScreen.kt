@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.amrita.habittracker.data.HabitWithCompletions
+import com.amrita.habittracker.ui.theme.ThemeModeMenuButton
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -87,6 +88,7 @@ fun HabitDetailScreen(
                     }
                 },
                 actions = {
+                    ThemeModeMenuButton()
                     IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(
                             Icons.Default.Delete,

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Habit Tracker</string>
+    <string name="theme_mode_menu">Theme mode</string>
+    <string name="theme_system_default">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="export_habits_csv">Export habits to CSV</string>
+    <string name="export_csv_chooser_title">Export habits</string>
+    <string name="export_csv_subject">Habit Tracker export</string>
 </resources>

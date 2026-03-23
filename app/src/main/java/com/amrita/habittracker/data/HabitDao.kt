@@ -18,6 +18,10 @@ interface HabitDao {
     fun getActiveHabitsWithCompletions(): Flow<List<HabitWithCompletions>>
 
     @Transaction
+    @Query("SELECT * FROM habits ORDER BY createdAt DESC")
+    suspend fun getAllHabitsWithCompletions(): List<HabitWithCompletions>
+
+    @Transaction
     @Query("SELECT * FROM habits WHERE id = :habitId")
     fun getHabitWithCompletions(habitId: Long): Flow<HabitWithCompletions?>
 

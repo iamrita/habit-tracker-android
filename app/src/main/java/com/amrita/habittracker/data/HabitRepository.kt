@@ -8,6 +8,9 @@ class HabitRepository(private val dao: HabitDao) {
     fun getActiveHabitsWithCompletions(): Flow<List<HabitWithCompletions>> =
         dao.getActiveHabitsWithCompletions()
 
+    suspend fun getAllHabitsWithCompletions(): List<HabitWithCompletions> =
+        dao.getAllHabitsWithCompletions()
+
     fun getHabitWithCompletions(habitId: Long): Flow<HabitWithCompletions?> =
         dao.getHabitWithCompletions(habitId)
 
