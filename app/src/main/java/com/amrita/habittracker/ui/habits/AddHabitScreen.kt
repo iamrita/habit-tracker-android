@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.amrita.habittracker.ui.theme.ThemeModeMenuButton
 
 private val EMOJI_OPTIONS = listOf(
     "💪", "📚", "🧘", "🏃", "💧", "🥗", "😴", "✍️",
@@ -64,6 +65,7 @@ fun AddHabitScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
+                actions = { ThemeModeMenuButton() },
             )
         },
     ) { padding ->

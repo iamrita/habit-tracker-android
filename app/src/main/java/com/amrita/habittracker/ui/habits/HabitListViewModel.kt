@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.amrita.habittracker.data.Habit
 import com.amrita.habittracker.data.HabitRepository
 import com.amrita.habittracker.data.HabitWithCompletions
+import com.amrita.habittracker.data.HabitCsvFormatter
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -30,6 +31,11 @@ class HabitListViewModel(private val repository: HabitRepository) : ViewModel() 
         viewModelScope.launch {
             repository.toggleCompletion(habitId, LocalDate.now())
         }
+    }
+
+    suspend fun buildHabitsExportCsv(): String {
+        val habits = repository.getAllHabitsWithCompletions()
+        return HabitCsvFormatter.format(habits)
     }
 
     class Factory(private val repository: HabitRepository) : ViewModelProvider.Factory {

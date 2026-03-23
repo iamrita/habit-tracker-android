@@ -1,6 +1,7 @@
 package com.amrita.habittracker.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -10,11 +11,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.amrita.habittracker.HabitTrackerApp
 import com.amrita.habittracker.data.HabitRepository
+import com.amrita.habittracker.export.HabitCsvShare
 import com.amrita.habittracker.ui.habits.AddHabitScreen
 import com.amrita.habittracker.ui.habits.HabitDetailScreen
 import com.amrita.habittracker.ui.habits.HabitDetailViewModel
 import com.amrita.habittracker.ui.habits.HabitListScreen
 import com.amrita.habittracker.ui.habits.HabitListViewModel
+import kotlinx.coroutines.launch
 
 object Routes {
     const val HABIT_LIST = "habits"
@@ -35,10 +38,18 @@ fun HabitTrackerNavHost() {
             val vm: HabitListViewModel = viewModel(
                 factory = HabitListViewModel.Factory(repository)
             )
+            val scope = rememberCoroutineScope()
+            val context = LocalContext.current
             HabitListScreen(
                 viewModel = vm,
                 onAddHabit = { navController.navigate(Routes.ADD_HABIT) },
                 onHabitClick = { id -> navController.navigate(Routes.habitDetail(id)) },
+                onExportHabitsCsv = {
+                    scope.launch {
+                        val csv = vm.buildHabitsExportCsv()
+                        HabitCsvShare.share(context, csv)
+                    }
+                },
             )
         }
 

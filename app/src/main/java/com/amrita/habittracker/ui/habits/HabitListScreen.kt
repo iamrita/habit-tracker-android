@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,12 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.amrita.habittracker.R
 import com.amrita.habittracker.data.HabitWithCompletions
+import com.amrita.habittracker.ui.theme.ThemeModeMenuButton
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -60,6 +64,7 @@ fun HabitListScreen(
     viewModel: HabitListViewModel,
     onAddHabit: () -> Unit,
     onHabitClick: (Long) -> Unit,
+    onExportHabitsCsv: () -> Unit,
 ) {
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val today = LocalDate.now()
@@ -67,7 +72,7 @@ fun HabitListScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { HabitListTopBar(scrollBehavior) },
+        topBar = { HabitListTopBar(scrollBehavior, onExportClick = onExportHabitsCsv) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddHabit,
@@ -105,7 +110,10 @@ fun HabitListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HabitListTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+private fun HabitListTopBar(
+    scrollBehavior: TopAppBarScrollBehavior,
+    onExportClick: () -> Unit,
+) {
     LargeTopAppBar(
         title = {
             Column {
@@ -116,6 +124,15 @@ private fun HabitListTopBar(scrollBehavior: TopAppBarScrollBehavior) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        },
+        actions = {
+            IconButton(onClick = onExportClick) {
+                Icon(
+                    Icons.Outlined.FileDownload,
+                    contentDescription = stringResource(R.string.export_habits_csv),
+                )
+            }
+            ThemeModeMenuButton()
         },
         scrollBehavior = scrollBehavior,
     )
